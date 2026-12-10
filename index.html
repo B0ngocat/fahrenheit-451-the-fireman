@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Fahrenheit 451: The Fireman</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050304;overflow:hidden;color:#f3e6d6;font-family:"Trebuchet MS",Verdana,Arial,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#wrap{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;overflow:hidden;box-shadow:0 0 60px rgba(255,80,20,.18)}
+#game{display:block;width:960px;height:600px;background:#000}
+#overlay{position:absolute;left:0;top:0;width:960px;height:600px;display:none}
+#overlay.center{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.62)}
+#overlay.title{display:block}
+.panel{width:650px;max-height:570px;overflow:auto;background:linear-gradient(180deg,#22100b,#0d0706);border:2px solid #ff7a2a;border-radius:12px;padding:20px 30px;box-shadow:0 0 50px rgba(255,90,20,.35)}
+.panel h1{margin:2px 0 6px;font-family:Impact,"Arial Black",sans-serif;font-weight:normal;font-size:40px;letter-spacing:1px;color:#ffb347;text-shadow:0 0 18px rgba(255,90,20,.6)}
+.panel h2{margin:2px 0 6px;font-family:Impact,"Arial Black",sans-serif;font-weight:normal;font-size:30px;color:#ffcf6b}
+.tag{color:#ff7a2a;font-weight:bold;letter-spacing:3px;font-size:13px}
+.panel p{line-height:1.45;font-size:16px;margin:8px 0}
+.panel ul{margin:8px 0 8px 20px;padding:0;line-height:1.5;font-size:15px}
+.stats{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.stat{background:rgba(255,122,42,.1);border:1px solid rgba(255,122,42,.4);border-radius:8px;padding:8px 12px;font-size:13px;min-width:110px}
+.stat b{display:block;font-size:22px;color:#ffcf6b}
+.btnrow{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:8px;padding:12px 22px;font-size:17px;font-weight:bold;color:#1a0904;background:linear-gradient(#ffc26b,#ff7a2a);box-shadow:0 3px 0 #8a2c08}
+button:hover{filter:brightness(1.12)}
+button.alt{background:#2a1a14;color:#f3e6d6;box-shadow:0 3px 0 #000;border:1px solid rgba(255,122,42,.45)}
+.choice .btnrow button{flex:1;text-align:left;padding:14px 16px}
+button small{display:block;font-weight:normal;font-size:13px;margin-top:5px;opacity:.9}
+button.burn{background:linear-gradient(#ff8a4a,#c2290e);color:#fff;box-shadow:0 3px 0 #5a0e02}
+button.save{background:linear-gradient(#ffe39a,#d9a23a);color:#2a1604}
+.hint{font-size:13px;color:#c9a98f;margin-top:10px}
+#titlePanel{position:absolute;left:548px;top:24px;width:386px;height:552px;padding:18px 22px;background:linear-gradient(180deg,rgba(28,13,9,.96),rgba(10,6,5,.96));border:1px solid rgba(255,122,42,.55);border-radius:12px}
+#titlePanel .kicker{font-size:12px;letter-spacing:2px;color:#ff9a4a;font-weight:bold}
+#titlePanel h1{margin:6px 0 2px;font-family:Impact,"Arial Black",sans-serif;font-weight:normal;font-size:38px;line-height:1;color:#ffb347;text-shadow:0 0 16px rgba(255,90,20,.55)}
+#titlePanel h1 span{display:block;font-size:24px;color:#ffe0a8;letter-spacing:4px;margin-top:4px}
+#titlePanel .blurb{font-size:14px;line-height:1.45;margin:10px 0 12px;color:#e8d6c2}
+#titlePanel button.big{width:100%;font-size:22px;padding:14px;letter-spacing:2px}
+.controls{margin-top:14px;background:rgba(255,122,42,.07);border:1px solid rgba(255,122,42,.3);border-radius:8px;padding:8px 12px}
+.controls h3{margin:2px 0 6px;font-size:13px;letter-spacing:3px;color:#ff9a4a}
+.controls table{width:100%;border-collapse:collapse;font-size:13px}
+.controls td{padding:3px 0;vertical-align:top}
+.controls td:first-child{color:#ffcf6b;font-weight:bold;width:46%}
+.levels{margin-top:10px;font-size:12px;line-height:1.6;color:#c9a98f}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(16px);width:700px;background:rgba(12,7,5,.94);border:1px solid rgba(255,122,42,.5);border-left:5px solid #ffb347;border-radius:8px;padding:10px 16px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast .tt{font-weight:bold;color:#ffcf6b;font-size:15px;letter-spacing:.5px}
+#toast .tb{font-size:15px;margin-top:3px;line-height:1.35}
+#toast .ts{font-size:12px;color:#c9a98f;margin-top:3px;font-style:italic}
+#touch{display:none}
+#touch.on{display:block}
+#touch .tb{position:absolute;width:62px;height:62px;border-radius:12px;background:rgba(255,122,42,.18);border:2px solid rgba(255,122,42,.55);color:#ffcf6b;font-weight:bold;font-size:20px;display:flex;align-items:center;justify-content:center}
+#touch .tb.act{background:rgba(255,122,42,.5)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="600"></canvas>
+  <div id="toast"></div>
+  <div id="touch">
+    <div class="tb" data-key="ArrowUp" style="left:78px;top:394px">&#9650;</div>
+    <div class="tb" data-key="ArrowLeft" style="left:12px;top:460px">&#9664;</div>
+    <div class="tb" data-key="ArrowRight" style="left:144px;top:460px">&#9654;</div>
+    <div class="tb" data-key="ArrowDown" style="left:78px;top:526px">&#9660;</div>
+    <div class="tb" data-key="ShiftLeft" style="left:800px;top:526px;font-size:13px">SNEAK</div>
+    <div class="tb" data-key="Space" style="left:874px;top:452px;width:74px;height:74px;font-size:14px">FIRE</div>
+  </div>
+  <div id="overlay"></div>
+</div>
+<script>
+(function(){
+'use strict';
+
+// ======================= LEVEL-DATA-START =======================
+// Book moments shown when you save a book. The first one is a short real quote from
+// the novel; the rest are paraphrases of key moments with the part of the book they
+// come from. You can swap in exact lines and page numbers from your own copy here.
+const QUOTES = [
+  {text:'"It was a pleasure to burn."', src:'Fahrenheit 451, Part One (the opening line)'},
+  {text:'Clarisse asks Montag whether he is happy. Walking home, he realizes that he is not.', src:'Part One: The Hearth and the Salamander (paraphrase)'},
+  {text:'The old woman refuses to leave her books and strikes the match herself. Montag cannot forget her.', src:'Part One (paraphrase)'},
+  {text:'Montag decides there must be something in books worth staying in a burning house for.', src:'Part One (paraphrase)'},
+  {text:'Beatty explains that censorship started with the public, not the government: people wanted faster, simpler, inoffensive entertainment.', src:'Part One (paraphrase)'},
+  {text:'Faber says books matter because they have "pores": they show the detailed, textured truth of life.', src:'Part Two: The Sieve and the Sand (paraphrase)'},
+  {text:'Faber names three missing things: quality information, the leisure to think about it, and the freedom to act on it.', src:'Part Two (paraphrase)'},
+  {text:'On the subway, Montag tries to memorize the Bible while an advertising jingle blares, like trying to fill a sieve with sand.', src:'Part Two (paraphrase)'},
+  {text:'Montag reads "Dover Beach" aloud to Mildred\'s friends, and Mrs. Phelps begins to cry.', src:'Part Two (paraphrase)'},
+  {text:'Granger\'s grandfather believed everyone should leave something behind: a child, a book, a garden.', src:'Part Three: Burning Bright (paraphrase)'},
+  {text:'Granger compares humanity to the phoenix, except that people can remember their mistakes and learn from them.', src:'Part Three (paraphrase)'},
+  {text:'The Book People carry no books. They memorize them, so each of them becomes a book.', src:'Part Three (paraphrase)'},
+  {text:'After the city is destroyed, Montag and the Book People walk back toward it to help rebuild.', src:'Part Three (paraphrase)'}
+];
+const BOOK_TITLES = ['The Book of Ecclesiastes','Walden (Thoreau)','Dover Beach (Matthew Arnold)','Gulliver\'s Travels (Swift)','The Republic (Plato)',
+  'The Book of Revelation','Works of Charles Darwin','Works of Albert Einstein','Writings of Thomas Jefferson','Writings of Abraham Lincoln',
+  'Plays of Aristophanes','Writings of Gandhi','Sayings of Confucius'];
+
+function joinSegs(segs){ return segs[0].map((_,i)=>segs.map(s=>s[i]).join('')); }
+const L3A=["#.........","#D........","#..###....","#..###....","#.........","#F...P....","#.........","#..###....","#..###....","#F........","#........."];
+const L3B=["...###.#..","...###.#..",".......X..","...###.#..","...###.#..",".......#..","...###.#..","...###.#..",".......X..","...###.#..","...###.#.."];
+const L3C=["....OOO...",".B..OOO...","....OHO...","..........","..##...##.","..##...##C","..##...##.","..........","....###...","....###.B.","....###..."];
+const L3D=["..#####.#.","..#####.#.","........#.","..#.###.#.","..#.###.#.","..#.....X.","..#.###.#.","..#.###.#.","........#.","..#####.#.","..#####.#."];
+const L3E=["..........","..B...OOO.","......OOO.","..##..OHO.","..##......","..........","..##..##..","..##..##.B","..........",".B........",".........."];
+const L3F=["...##.....","...##..B..","..........","...##..##.","...##..##.",".C........","...##..##.","...##..##.","..........","...##.....","...##....."];
+const L3G=["..~~~~~...","..~~~~~...","..~~~~~...","..~~~~~...","..~~~~~...","..~~~~~.B.","..~~~~~...","..~~~~~...","..~~~~~...","..~~~~~...","..~~~~~..."];
+const L3H=[".T..T...T.","...T..T...",".T....T.T.","...T......",".T..B.T..T","..........","T..T..T...","..T...B.T.",".T..T.....","....T.T..T",".T......T."];
+const L3I=[".T..T......#","......T....#","..T........#",".....GGG...#","...T.GGG.T.#",".....GGG...#","..T........#","......T....#",".T.........#","....T...T..#",".T.........#"];
+
+// Map key: # building, O house wall, H house door (burn/save choice), B book, X barricade,
+// E exit, P player start, C checkpoint, D Hound, F fireman, ~ river, T tree, G Book People camp
+const LEVELS = [
+  { name:'The Hearth and the Salamander', type:'tutorial',
+    story:'You are Guy Montag, a fireman. In this city firemen don\'t put out fires: they start them. Tonight is a training run. Learn your gear, burn the contraband, and answer the alarm.',
+    goals:['Move with WASD or the Arrow keys','Hold SHIFT to sneak (slow and silent)','Hold SPACE to fire the flamethrower at books and barricades','At a house, choose: [1] Burn it or [2] Save a book. Your choices change the ending.','Reach the green EXIT'],
+    houses:[{name:'The Old Woman\'s House', text:'An alarm came in. Inside are an old woman and walls full of books. Captain Beatty hands out the kerosene. While the others work, a book falls into your gloved hand...'}],
+    map:[
+      "################################",
+      "#.......#......................#",
+      "#...P...#...B.......OOOO.......#",
+      "#.......#...........OOOO...B...#",
+      "#.......#...........OHOO.......#",
+      "#..............................#",
+      "#.......#......................#",
+      "#########...#######....#####...#",
+      "#...........#.....#....#...#...#",
+      "#...B.......#.....#....#...#...#",
+      "#...........##.####....##.##...#",
+      "#..........................#####",
+      "#......####.......B........X.E.#",
+      "#......####................#####",
+      "################################"
+    ]},
+  { name:'The Sieve and the Sand', type:'stealth', need:5,
+    story:'You have started hiding books, and Professor Faber has agreed to help you understand them. But Mechanical Hounds patrol the streets, and a Hound never forgets a scent. Smuggle books to Faber\'s house.',
+    goals:['Save at least 5 books (walk over them), then reach Faber\'s door in the top-right corner','Stay out of the Hounds\' red vision cones','Walking near a Hound makes noise. Hold SHIFT to sneak past.','The flamethrower is LOUD here, but a blast stuns a Hound for a moment','Houses: save the hidden books (+2) or burn them for 6 seconds of "on duty" cover'],
+    houses:[
+      {name:'The House on Elm Terrace', text:'Behind a loose vent grille you find a hidden shelf of books. In the next room the parlor walls chatter away. Nobody is watching.'},
+      {name:'The Quiet House', text:'No parlor walls glow here. Just an empty reading chair and a box of books under the floorboards.'}],
+    patrols:[ [[30,9],[3,10]], [[14,7],[25,2],[33,14],[22,17]] ],
+    map:[
+      "####################################",
+      "#.......#..........#..........#..E.#",
+      "#..B....#..........#....B.....#....#",
+      "#.......#...OOOO...#..........#....#",
+      "#..###..#...OOOO...#...####...X....#",
+      "#..###......OHOO.......####........#",
+      "#..###..#..........#...####...#....#",
+      "#.......#..........#..........#..B.#",
+      "###.######..#####..######.#####.####",
+      "#..................................#",
+      "#..................................#",
+      "####.#####..#####..#####..####.#####",
+      "#.......#.......#..#.......#.......#",
+      "#..B....#...B...#..#..OOO..#...B...#",
+      "#.......X.......#..#..OOO..#.......#",
+      "#.......#.......#..#..OHO..........#",
+      "#..###..#########..#.......#.......#",
+      "#..###.............#....B..#..###..#",
+      "#.P................................#",
+      "####################################"
+    ]},
+  { name:'Burning Bright', type:'chase',
+    story:'Captain Beatty is gone and the whole city is hunting you. The Mechanical Hound and the firemen are right behind you. Run for the river: the water will wash away your scent. The Book People are waiting in the woods beyond.',
+    goals:['RUN to the right!','Burn barricades with SPACE (pursuers climb over them slowly)','A blast of flame stuns the Hound or a fireman for a moment','Lamp posts are checkpoints','Cross the river, then find the Book People\'s campfire'],
+    houses:[
+      {name:'A House by the Boulevard', text:'A door hangs open. On the kitchen table is a stack of books someone never got the chance to hide. Sirens wail closer.'},
+      {name:'The Last House Before the River', text:'An old man waves you inside and points at a trunk full of books. "Take what you can carry," he whispers.'}],
+    map:["#".repeat(92)].concat(joinSegs([L3A,L3B,L3C,L3D,L3E,L3F,L3G,L3H,L3I]), ["#".repeat(92)])
+  }
+];
+// ======================= LEVEL-DATA-END =======================
+
+const ENDINGS = {
+  phoenix:{title:'ENDING: THE PHOENIX', sub:'You saved far more than you burned.',
+    text:'Granger and the Book People welcome you to their fire. Each of them carries a whole book in memory, and now you do too. Behind you, the city is destroyed in the war. In the morning you walk back toward it with the others, carrying the words it will need to rise from the ashes.'},
+  sieve:{title:'ENDING: THE SIEVE AND THE SAND', sub:'You escaped, but much was lost.',
+    text:'You reach the Book People, but your memory feels like a sieve: the words keep running out like sand. Granger tells you that is all right. Remembering even a little is how the rebuilding begins. You sit by the fire and try again.'},
+  ashes:{title:'ENDING: ASHES', sub:'You burned more than you saved.',
+    text:'You made it to the river, but the smell of kerosene still clings to your coat. The Book People let you sit by their fire anyway. You realize the only book you carry is the memory of everything you burned, and you will have to live with that story.'}
+};
+
+const T=40, VW=960, VH=600, HUDH=80;
+const VIS_R=5.2*T, VIS_A=0.62;
+const SOLID=new Set(['#','O','H','X','T']);
+const HOUND_BLOCK=new Set(['#','O','H','X','T','~']);
+const CHASE_BLOCK=new Set(['#','O','H','T','~']);
+const houndPass=c=>!HOUND_BLOCK.has(c);
+const chasePass=c=>!CHASE_BLOCK.has(c);
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+
+const cv=document.getElementById('game'), ctx=cv.getContext('2d');
+const wrap=document.getElementById('wrap'), ov=document.getElementById('overlay'), toastEl=document.getElementById('toast');
+
+function fit(){ const s=Math.min(innerWidth/VW, innerHeight/VH); wrap.style.transform='translate('+((innerWidth-VW*s)/2)+'px,'+((innerHeight-VH*s)/2)+'px) scale('+s+')'; }
+addEventListener('resize',fit); fit();
+
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function angDiff(a,b){ let d=a-b; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; return d; }
+function hash(x,y){ let h=(Math.imul(x,374761393)+Math.imul(y,668265263))|0; h=Math.imul(h^(h>>>13),1274126177); return (h^(h>>>16))>>>0; }
+
+// ---------------- Audio (optional, fails silently) ----------------
+let AC=null, master=null, flameGain=null, muted=false;
+function audioInit(){
+  try{
+    if(!AC){
+      AC=new (window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain(); master.gain.value=0.5; master.connect(AC.destination);
+      const buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate), d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
+      const lp=AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900;
+      flameGain=AC.createGain(); flameGain.gain.value=0;
+      src.connect(lp); lp.connect(flameGain); flameGain.connect(master); src.start();
+    }
+    if(AC.state==='suspended') AC.resume();
+  }catch(e){ AC=null; }
+}
+function tone(f,dur,type,vol,f2){
+  if(!AC||muted) return;
+  try{
+    const o=AC.createOscillator(), g=AC.createGain(), now=AC.currentTime;
+    o.type=type||'square'; o.frequency.setValueAtTime(f,now);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,now+dur);
+    g.gain.setValueAtTime(vol||0.12,now); g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+    o.connect(g); g.connect(master); o.start(now); o.stop(now+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  pickup(){ tone(660,.12,'triangle',.2); setTimeout(()=>tone(990,.2,'triangle',.2),90); },
+  caught(){ tone(240,.6,'sawtooth',.2,60); },
+  burn(){ tone(170,.3,'sawtooth',.07,60); },
+  alarm(){ tone(880,.14,'square',.07); setTimeout(()=>tone(660,.14,'square',.07),170); },
+  win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.18),i*120)); },
+  alert(){ tone(520,.12,'square',.06,780); }
+};
+function setFlame(on){ try{ if(flameGain&&AC) flameGain.gain.setTargetAtTime(on&&!muted?0.32:0, AC.currentTime, 0.03); }catch(e){} }
+
+// ---------------- Input ----------------
+const keys={};
+addEventListener('keydown',e=>{
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  const fresh=!keys[e.code];
+  keys[e.code]=true; if(e.key==='Shift') keys.Shift=true;
+  if(fresh) onPress(e.code);
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; if(e.key==='Shift') keys.Shift=false; });
+addEventListener('blur',()=>{ for(const k in keys) keys[k]=false; });
+const down=(...c)=>c.some(k=>keys[k]);
+
+function onPress(code){
+  audioInit();
+  if(code==='KeyM'){ muted=!muted; return; }
+  if(code==='Enter'||code==='NumpadEnter'){ const b=ov.querySelector('[data-primary]'); if(b) b.click(); return; }
+  if(state==='choice'){
+    if(code==='Digit1'||code==='Numpad1') act('burn');
+    if(code==='Digit2'||code==='Numpad2') act('save');
+    return;
+  }
+  if(code==='KeyP'||code==='Escape'){
+    if(state==='play'){ state='pause'; showOverlay('<div class="panel" style="width:420px;text-align:center"><h1>PAUSED</h1><div class="btnrow" style="justify-content:center"><button data-act="resume" data-primary>Resume</button><button class="alt" data-act="title">Quit to Title</button></div></div>'); }
+    else if(state==='pause') act('resume');
+  }
+}
+
+// touch controls (only shown on touch screens)
+(function(){
+  const tc=document.getElementById('touch');
+  if(!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) return;
+  tc.classList.add('on');
+  tc.querySelectorAll('.tb').forEach(b=>{
+    const k=b.dataset.key;
+    const on=e=>{ e.preventDefault(); audioInit(); keys[k]=true; b.classList.add('act'); };
+    const off=e=>{ e.preventDefault(); keys[k]=false; b.classList.remove('act'); };
+    b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off);
+    b.addEventListener('pointerleave',off); b.addEventListener('pointercancel',off);
+  });
+})();
+
+// ---------------- Game state ----------------
+const G={};
+let snap=null, state='title', L=null, particles=[], time=0;
+function resetGame(){ Object.assign(G,{level:0,lives:3,booksSaved:0,houseSaves:0,houseBurns:0,booksBurned:0,quoteIdx:0}); }
+resetGame();
+
+function makeEnemy(kind,tx,ty){
+  return {kind,x:tx*T+T/2,y:ty*T+T/2,sx:tx,sy:ty,ang:0,path:[],pathT:0,mode:'chase',stun:0,meter:0,lookT:0,patrol:null,wp:0,walk:Math.random()*6,lost:false};
+}
+
+function loadLevel(i){
+  const def=LEVELS[i];
+  const w=Math.max(...def.map.map(r=>r.length)), h=def.map.length;
+  const grid=def.map.map(r=>r.padEnd(w,'#').split(''));
+  L={def,grid,w,h,heat:{},burnFx:[],ash:[],houses:[],houseMap:{},checkpoints:[],enemies:[],charred:new Set(),
+     booksThisLevel:0,sneakTime:0,cover:0,chaseDelay:0,piles:0,pilesBurned:0,xLeft:0,flameNoiseT:0,
+     lostScentShown:false,leftHouse:false,shake:0,flash:0,goal:null,msgCD:0,curHouse:null};
+  let hi=0, startX=1, startY=1; const goal=[];
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const c=grid[y][x];
+    if(c==='P'){ startX=x; startY=y; grid[y][x]='.'; }
+    else if(c==='D'){ L.enemies.push(makeEnemy('hound',x,y)); grid[y][x]='.'; }
+    else if(c==='F'){ L.enemies.push(makeEnemy('fireman',x,y)); grid[y][x]='.'; }
+    else if(c==='H'){ const hs={x,y,state:'open',info:(def.houses&&def.houses[hi])||{name:'A House',text:'Books are hidden inside.'}}; hi++; L.houses.push(hs); L.houseMap[x+','+y]=hs; }
+    else if(c==='B') L.piles++;
+    else if(c==='X') L.xLeft++;
+    else if(c==='C') L.checkpoints.push({x,y,on:false});
+    else if(c==='G') goal.push([x,y]);
+  }
+  if(goal.length){ let gx=0,gy=0; goal.forEach(g=>{gx+=g[0];gy+=g[1];}); L.goal={x:(gx/goal.length)*T+T/2,y:(gy/goal.length)*T+T/2}; }
+  if(def.patrols) def.patrols.forEach(p=>{ const e=makeEnemy('hound',p[0][0],p[0][1]); e.patrol=p; e.mode='patrol'; L.enemies.push(e); });
+  L.player={x:startX*T+T/2,y:startY*T+T/2,fx:1,fy:0,sneak:false,moving:false,inv:0,walk:0,fuel:100,fireT:1,firing:false};
+  L.respawn={x:L.player.x,y:L.player.y};
+  L.chaseDelay = def.type==='chase'?3:0;
+  particles=[];
+}
+
+// ---------------- Tiles ----------------
+function tile(tx,ty){ if(!L||tx<0||ty<0||tx>=L.w||ty>=L.h) return '#'; return L.grid[ty][tx]; }
+function tileAtPx(px,py){ return tile(Math.floor(px/T),Math.floor(py/T)); }
+function solidPx(px,py){ return SOLID.has(tileAtPx(px,py)); }
+function hitsBox(x,y,r){ return solidPx(x-r,y-r)||solidPx(x+r,y-r)||solidPx(x-r,y+r)||solidPx(x+r,y+r); }
+function tryMove(e,dx,dy,r){ const nx=e.x+dx; if(!hitsBox(nx,e.y,r)) e.x=nx; const ny=e.y+dy; if(!hitsBox(e.x,ny,r)) e.y=ny; }
+function los(x1,y1,x2,y2){
+  const d=Math.hypot(x2-x1,y2-y1), n=Math.ceil(d/10);
+  for(let i=1;i<n;i++){ if(SOLID.has(tileAtPx(x1+(x2-x1)*i/n, y1+(y2-y1)*i/n))) return false; }
+  return true;
+}
+const tx=e=>Math.floor(e.x/T), ty=e=>Math.floor(e.y/T);
+
+function bfs(sx,sy,gx,gy,pass){
+  if(sx===gx&&sy===gy) return [];
+  if(gx<0||gy<0||gx>=L.w||gy>=L.h||!pass(L.grid[gy][gx])) return null;
+  const W=L.w,H=L.h,N=W*H, prev=new Int32Array(N).fill(-1), q=new Int32Array(N);
+  let qh=0,qt=0; const s=sy*W+sx, g=gy*W+gx; prev[s]=s; q[qt++]=s;
+  while(qh<qt){
+    const c=q[qh++]; if(c===g) break;
+    const cx=c%W, cy=(c-cx)/W;
+    for(const d of DIRS){
+      const nx=cx+d[0], ny=cy+d[1];
+      if(nx<0||ny<0||nx>=W||ny>=H) continue;
+      const n=ny*W+nx; if(prev[n]!==-1) continue;
+      if(!pass(L.grid[ny][nx])) continue;
+      prev[n]=c; q[qt++]=n;
+    }
+  }
+  if(prev[g]===-1) return null;
+  const path=[]; let c=g;
+  while(c!==s){ path.push([c%W,(c-c%W)/W]); c=prev[c]; }
+  return path.reverse();
+}
+function nearestOpen(cx,cy,pass){
+  cx=clamp(cx,1,L.w-2); cy=clamp(cy,1,L.h-2);
+  for(let r=0;r<14;r++) for(let dy=-r;dy<=r;dy++) for(let dx=-r;dx<=r;dx++){
+    if(Math.max(Math.abs(dx),Math.abs(dy))!==r) continue;
+    if(pass(tile(cx+dx,cy+dy))) return [cx+dx,cy+dy];
+  }
+  return [cx,cy];
+}
+function followPath(e,speed,dt){
+  if(!e.path.length) return true;
+  const n=e.path[0], cx=n[0]*T+T/2, cy=n[1]*T+T/2;
+  const dx=cx-e.x, dy=cy-e.y, d=Math.hypot(dx,dy);
+  let sp=speed; if(tile(n[0],n[1])==='X'||tileAtPx(e.x,e.y)==='X') sp*=0.35;
+  const step=sp*dt;
+  if(d<=step){ e.x=cx; e.y=cy; e.path.shift(); }
+  else { e.x+=dx/d*step; e.y+=dy/d*step; }
+  if(d>0.5) e.ang+=angDiff(Math.atan2(dy,dx),e.ang)*Math.min(1,dt*10);
+  e.walk+=dt*sp*0.08;
+  return e.path.length===0;
+}
+
+// ---------------- Toasts ----------------
+const toasts=[]; let toastCur=null, toastT=0, toastGap=0;
+function toast(title,body,src){ if(toasts.length>4) toasts.shift(); toasts.push({title,body:body||'',src:src||''}); }
+function updateToasts(dt){
+  if(toastCur){ toastT-=dt; if(toastT<=0){ toastCur=null; toastEl.classList.remove('show'); toastGap=0.3; } }
+  else if(toasts.length){ toastGap-=dt; if(toastGap<=0){
+    toastCur=toasts.shift();
+    toastEl.innerHTML='<div class="tt">'+toastCur.title+'</div>'+(toastCur.body?'<div class="tb">'+toastCur.body+'</div>':'')+(toastCur.src?'<div class="ts">'+toastCur.src+'</div>':'');
+    toastEl.classList.add('show'); toastT=toastCur.src?5.5:3.2;
+  } }
+}
+function clearToasts(){ toasts.length=0; toastCur=null; toastEl.classList.remove('show'); }
+function msg(t){ if(L.msgCD>0) return; L.msgCD=3; toast(t); }
+
+// ---------------- Particles ----------------
+function emitFire(x,y,big){ if(particles.length>800) return; const l=rand(.45,.9); particles.push({x,y,vx:rand(-15,15),vy:rand(-80,-30),life:l,max:l,size:rand(5,big?13:9),type:'fire'}); }
+function emitSpark(x,y,n,col){ for(let i=0;i<n;i++){ const a=rand(0,6.28),s=rand(40,160),l=rand(.4,.8); particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:l,max:l,size:rand(2,4),type:'spark',col:col||'#ffd86b'}); } }
+function updateParticles(dt){
+  for(const p of particles){
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
+    if(p.type==='jet'){ p.vx*=0.97; p.vy*=0.97; if(L&&solidPx(p.x,p.y)) p.life=Math.min(p.life,0.05); }
+    if(p.type==='spark'){ p.vx*=0.94; p.vy*=0.94; }
+  }
+  particles=particles.filter(p=>p.life>0);
+}
+function drawParticles(){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(const p of particles){
+    const k=p.life/p.max;
+    if(p.type==='spark'){ ctx.globalAlpha=k; ctx.fillStyle=p.col; ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size); continue; }
+    const r=p.size*(0.6+(1-k)*0.9);
+    ctx.globalAlpha=Math.min(1,k*1.4);
+    ctx.fillStyle = k>0.72?'#fff1a8':k>0.45?'#ffa035':k>0.2?'#e0431b':'#5a2a1a';
+    ctx.beginPath(); ctx.arc(p.x,p.y,r,0,6.283); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ---------------- Gameplay ----------------
+function objective(){
+  const t=L.def.type, p=L.player;
+  if(t==='tutorial'){
+    if(!L.leftHouse) return {step:0,text:'Move with WASD or the Arrow keys. Walk out of the Firehouse (its door is on the right side).'};
+    if(L.sneakTime<1) return {step:1,text:'Hold SHIFT while you move to SNEAK: slow and silent. Hounds can\'t hear you sneak.'};
+    if(L.pilesBurned<L.piles) return {step:2,text:'Books are illegal. Face a stack of books and hold SPACE to burn it ('+L.pilesBurned+'/'+L.piles+').'};
+    if(L.houses.some(h=>h.state==='open')) return {step:3,text:'ALARM! Walk up to the house door with the flashing red light and make your choice.'};
+    if(L.xLeft>0) return {step:4,text:'Rubble blocks the exit (bottom right). Burn the barricade with SPACE.'};
+    return {step:5,text:'Training complete. Walk into the green EXIT.'};
+  }
+  if(t==='stealth'){
+    const n=L.booksThisLevel, need=L.def.need;
+    if(n<need) return {text:'Save '+need+' books ('+n+'/'+need+'), then reach Faber\'s door (top right). Hold SHIFT near Hounds.'};
+    return {text:'You have enough books! Get to Faber\'s door in the top-right corner.'};
+  }
+  if(L.chaseDelay>0) return {text:'They\'re coming. Get ready to RUN!'};
+  if(tx(p)>=67) return {text:'You lost them. Find the Book People\'s campfire in the woods.'};
+  return {text:'RUN right! Burn barricades with SPACE. Cross the river to lose your scent.'};
+}
+
+function updatePlayer(dt){
+  const p=L.player;
+  let dx=(down('ArrowRight','KeyD')?1:0)-(down('ArrowLeft','KeyA')?1:0);
+  let dy=(down('ArrowDown','KeyS')?1:0)-(down('ArrowUp','KeyW')?1:0);
+  p.sneak=!!(keys.ShiftLeft||keys.ShiftRight||keys.Shift);
+  p.moving=!!(dx||dy);
+  if(p.moving){
+    const m=Math.hypot(dx,dy); dx/=m; dy/=m; p.fx=dx; p.fy=dy;
+    let sp=p.sneak?75:165; if(tileAtPx(p.x,p.y)==='~') sp*=0.6;
+    tryMove(p,dx*sp*dt,dy*sp*dt,13);
+    p.walk+=dt*(p.sneak?6:12);
+    if(p.sneak) L.sneakTime+=dt;
+  }
+  if(p.inv>0) p.inv-=dt;
+  p.firing=!!keys.Space && p.fuel>0;
+  setFlame(p.firing);
+  if(p.firing){ p.fuel=Math.max(0,p.fuel-36*dt); p.fireT=0; fireFlame(dt); }
+  else { p.fireT+=dt; if(p.fireT>0.35) p.fuel=Math.min(100,p.fuel+24*dt); }
+
+  const ptx=tx(p), pty=ty(p), c=tile(ptx,pty);
+  if(c==='B'){
+    if(L.def.type==='tutorial') msg('This stack is contraband. Step back, face it, and hold SPACE to burn it.');
+    else { L.grid[pty][ptx]='.'; saveBook(); emitSpark(p.x,p.y,18); }
+  }
+  if(c==='C'){ const cp=L.checkpoints.find(k=>k.x===ptx&&k.y===pty); if(cp&&!cp.on){ cp.on=true; L.respawn={x:ptx*T+T/2,y:pty*T+T/2}; toast('CHECKPOINT','If you get caught, you\'ll start again here.'); sfx.alert(); } }
+  if(c==='E') tryExit();
+  if(c==='G'){ finishGame(); return; }
+  if(L.def.type==='tutorial' && !L.leftHouse && ptx>=9) L.leftHouse=true;
+
+  for(const h of L.houses){
+    if(h.state==='open' && Math.hypot(p.x-(h.x*T+T/2),p.y-(h.y*T+T/2))<56){ openChoice(h); return; }
+  }
+  if(L.def.type==='stealth' && p.moving && !p.sneak && L.cover<=0) makeNoise(p.x,p.y,3.2*T);
+}
+
+function fireFlame(dt){
+  const p=L.player, hit=new Set();
+  for(const off of [-12,0,12]){
+    for(let d=22; d<=110; d+=11){
+      const px=p.x+p.fx*d-p.fy*off, py=p.y+p.fy*d+p.fx*off;
+      const ttx=Math.floor(px/T), tty=Math.floor(py/T), c=tile(ttx,tty);
+      if(c==='B'||c==='X'){ hit.add(ttx+','+tty); break; }
+      if(SOLID.has(c)) break;
+    }
+  }
+  for(const k of hit){
+    L.heat[k]=(L.heat[k]||0)+dt;
+    const parts=k.split(','), hx=+parts[0], hy=+parts[1], c=tile(hx,hy);
+    if(L.heat[k]>=(c==='B'?0.35:0.7)){ burnTile(hx,hy,c); delete L.heat[k]; }
+  }
+  for(const e of L.enemies){
+    const rx=e.x-p.x, ry=e.y-p.y, along=rx*p.fx+ry*p.fy, perp=Math.abs(-rx*p.fy+ry*p.fx);
+    if(along>0&&along<125&&perp<28&&los(p.x,p.y,e.x,e.y)){
+      if(e.stun<=0) emitSpark(e.x,e.y,10,'#9ff');
+      e.stun=1.6; e.meter=0;
+    }
+  }
+  const a0=Math.atan2(p.fy,p.fx);
+  for(let i=0;i<4;i++){
+    const a=a0+rand(-0.22,0.22), s=rand(260,380), l=rand(.28,.42);
+    particles.push({x:p.x+p.fx*18,y:p.y-4+p.fy*18,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:l,max:l,size:rand(5,10),type:'jet'});
+  }
+  if(L.def.type==='stealth'){ L.flameNoiseT-=dt; if(L.flameNoiseT<=0){ L.flameNoiseT=0.4; makeNoise(p.x,p.y,6*T); } }
+}
+
+function burnTile(x,y,c){
+  L.grid[y][x]='.'; L.burnFx.push({x,y,t:1.8,rate:22}); L.ash.push([x,y]); sfx.burn();
+  if(c==='B'){
+    if(L.def.type==='tutorial') L.pilesBurned++;
+    else { G.booksBurned++; toast('A book turned to ash.','Every book you burn is one less you can save.'); }
+  } else L.xLeft--;
+}
+
+function saveBook(){
+  G.booksSaved++; L.booksThisLevel++;
+  const q=QUOTES[G.quoteIdx%QUOTES.length], title=BOOK_TITLES[G.quoteIdx%BOOK_TITLES.length]; G.quoteIdx++;
+  toast('BOOK SAVED: '+title, q.text, q.src); sfx.pickup();
+}
+
+function makeNoise(x,y,r){
+  for(const e of L.enemies){
+    if(e.kind!=='hound'||!e.patrol||e.stun>0) continue;
+    if(e.mode!=='patrol'&&e.mode!=='look') continue;
+    if(Math.hypot(e.x-x,e.y-y)>r) continue;
+    e.mode='investigate'; e.path=bfs(tx(e),ty(e),Math.floor(x/T),Math.floor(y/T),houndPass)||[];
+    e.alertT=1.2; sfx.alert();
+  }
+}
+
+function updateHound(e,dt){
+  if(e.alertT>0) e.alertT-=dt;
+  if(e.stun>0){ e.stun-=dt; return; }
+  if(e.mode==='patrol'){
+    if(!e.path.length){ e.wp=(e.wp+1)%e.patrol.length; const w=e.patrol[e.wp]; e.path=bfs(tx(e),ty(e),w[0],w[1],houndPass)||[]; }
+    followPath(e,72,dt);
+  } else if(e.mode==='investigate'){
+    if(followPath(e,118,dt)){ e.mode='look'; e.lookT=2.2; }
+  } else if(e.mode==='look'){
+    e.lookT-=dt; e.ang+=dt*2.4; e.walk+=dt*2;
+    if(e.lookT<=0){ e.mode='patrol'; e.path=[]; e.wp=(e.wp+e.patrol.length-1)%e.patrol.length; }
+  }
+  const p=L.player;
+  if(L.cover>0||p.inv>0){ e.meter=Math.max(0,e.meter-dt); return; }
+  const dx=p.x-e.x, dy=p.y-e.y, d=Math.hypot(dx,dy);
+  if(d<30){ caught('The Mechanical Hound caught you!'); return; }
+  let seen=false;
+  if(d<VIS_R && Math.abs(angDiff(Math.atan2(dy,dx),e.ang))<VIS_A && los(e.x,e.y,p.x,p.y)) seen=true;
+  if(seen){ const before=e.meter; e.meter+=dt*(p.sneak?0.85:2.4)*(d<2*T?1.6:1); if(before===0) sfx.alert(); }
+  else e.meter=Math.max(0,e.meter-dt*0.45);
+  if(e.meter>=1) caught('The Mechanical Hound spotted you!');
+}
+
+function updatePursuer(e,dt){
+  if(L.chaseDelay>0){ e.walk+=dt*3; return; }
+  if(e.stun>0){ e.stun-=dt; return; }
+  const p=L.player, ptx=tx(p), pty=ty(p);
+  e.pathT-=dt;
+  if(e.pathT<=0){
+    e.pathT=0.22+Math.random()*0.08;
+    if(L.cover>0||tile(ptx,pty)==='~'){ e.path=[]; e.lost=true; }
+    else { const pa=bfs(tx(e),ty(e),ptx,pty,chasePass); if(pa){ e.path=pa; e.lost=false; } else { e.path=[]; e.lost=true; } }
+  }
+  if(e.lost){ e.ang+=dt*1.5; return; }
+  const sp=e.kind==='hound'?152:118;
+  if(e.path.length) followPath(e,sp,dt);
+  else { const dx=p.x-e.x, dy=p.y-e.y, d=Math.hypot(dx,dy); if(d>1){ const s=Math.min(d,sp*dt); e.x+=dx/d*s; e.y+=dy/d*s; e.ang=Math.atan2(dy,dx); e.walk+=dt*12; } }
+  if(Math.hypot(p.x-e.x,p.y-e.y)<28 && p.inv<=0 && L.cover<=0) caught(e.kind==='hound'?'The Mechanical Hound caught you!':'The firemen caught you!');
+}
+
+function caught(m){
+  if(L.player.inv>0||state!=='play') return;
+  G.lives--; L.flash=0.7; L.shake=0.4; sfx.caught(); setFlame(false);
+  if(G.lives<=0){ state='lose'; showLose(m); return; }
+  toast(m,'Lives left: '+G.lives+'. Back to your last safe spot.');
+  respawn();
+}
+function respawn(){
+  const p=L.player; p.x=L.respawn.x; p.y=L.respawn.y; p.inv=2.2; p.fuel=100;
+  if(L.def.type==='stealth'){
+    for(const e of L.enemies){ const w=e.patrol[0]; e.x=w[0]*T+T/2; e.y=w[1]*T+T/2; e.path=[]; e.wp=0; e.mode='patrol'; e.meter=0; e.stun=0; }
+  } else if(L.def.type==='chase'){
+    const rx=tx(p), ry=ty(p);
+    L.enemies.forEach((e,i)=>{ const pos=nearestOpen(rx-8-i*2, ry+(i-1)*3, chasePass); e.x=pos[0]*T+T/2; e.y=pos[1]*T+T/2; e.path=[]; e.stun=0; e.pathT=0; e.lost=false; });
+    L.chaseDelay=2.5;
+  }
+}
+
+function tryExit(){
+  const t=L.def.type;
+  if(t==='tutorial'){ const o=objective(); if(o.step<5){ msg('Finish your training first: '+o.text); return; } levelClear(); }
+  else if(t==='stealth'){ if(L.booksThisLevel<L.def.need){ msg('Faber won\'t open the door yet. Bring '+L.def.need+' books ('+L.booksThisLevel+'/'+L.def.need+').'); return; } levelClear(); }
+}
+
+// ---------------- House choice ----------------
+function openChoice(h){
+  state='choice'; L.curHouse=h; setFlame(false); sfx.alarm();
+  const tut=L.def.type==='tutorial';
+  const burnTxt=tut?'Do your job. Captain Beatty is watching.':'Refill your fuel and get 6 seconds of "on duty" cover. Pursuers ignore you.';
+  const saveTxt=tut?'Slip one book under your coat. (+1 book)':'Hide the books in your coat. (+2 books)';
+  showOverlay('<div class="panel choice"><div class="tag">A HOUSE FULL OF BOOKS</div><h2>'+h.info.name+'</h2><p>'+h.info.text+'</p>'+
+    '<div class="btnrow"><button class="burn" data-act="burn">[1] BURN IT<small>'+burnTxt+'</small></button>'+
+    '<button class="save" data-act="save">[2] SAVE THE BOOKS<small>'+saveTxt+'</small></button></div>'+
+    '<div class="hint">Every house choice changes how your story ends. Press 1 or 2, or click.</div></div>');
+}
+function resolveHouse(kind){
+  const h=L.curHouse; if(!h) return;
+  hideOverlay(); state='play'; L.curHouse=null;
+  if(kind==='burn'){
+    h.state='burned'; G.houseBurns++; L.player.fuel=100; houseFire(h);
+    if(L.def.type==='tutorial') toast('You burned the house.','Beatty nods. Just doing the job... so why can\'t you stop thinking about it?');
+    else { L.cover=6; toast('You burned the house.','You look like a fireman on duty: pursuers ignore you for 6 seconds.'); }
+  } else {
+    h.state='saved'; G.houseSaves++;
+    const n=L.def.type==='tutorial'?1:2;
+    for(let i=0;i<n;i++) saveBook();
+    emitSpark(h.x*T+T/2,h.y*T+T/2,24);
+  }
+}
+function houseFire(h){
+  const seen=new Set([h.x+','+h.y]), q=[[h.x,h.y]];
+  while(q.length){
+    const c=q.shift(); L.charred.add(c[0]+','+c[1]); L.burnFx.push({x:c[0],y:c[1],t:rand(4,7),rate:16});
+    for(const d of DIRS){ const nx=c[0]+d[0], ny=c[1]+d[1], k=nx+','+ny; if(!seen.has(k)&&tile(nx,ny)==='O'){ seen.add(k); q.push([nx,ny]); } }
+  }
+  sfx.burn(); L.shake=0.3;
+}
+
+// ---------------- Screens ----------------
+function showOverlay(html,mode){ ov.className=mode||'center'; ov.innerHTML=html; }
+function hideOverlay(){ ov.className=''; ov.innerHTML=''; if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+
+function showTitle(){
+  state='title'; L=null; clearToasts(); setFlame(false);
+  showOverlay('<div id="titlePanel"><div class="kicker">A VIDEO GAME ADAPTATION OF THE NOVEL BY RAY BRADBURY</div>'+
+   '<h1>FAHRENHEIT 451<span>THE FIREMAN</span></h1>'+
+   '<p class="blurb">You are Guy Montag, a fireman in a future where books are banned and burned. Your job is to burn them. Will you keep doing it, or start saving them? Every choice changes how your story ends.</p>'+
+   '<button class="big" data-act="start" data-primary>&#9654; START GAME</button>'+
+   '<div class="controls"><h3>CONTROLS</h3><table>'+
+   '<tr><td>WASD / Arrow keys</td><td>Move</td></tr>'+
+   '<tr><td>SHIFT (hold)</td><td>Sneak: slow and silent</td></tr>'+
+   '<tr><td>SPACE (hold)</td><td>Flamethrower</td></tr>'+
+   '<tr><td>1 / 2</td><td>At a house: Burn / Save</td></tr>'+
+   '<tr><td>P or ESC</td><td>Pause</td></tr>'+
+   '<tr><td>M</td><td>Mute sound</td></tr></table></div>'+
+   '<div class="levels">LEVEL 1 &middot; The Hearth and the Salamander<br>LEVEL 2 &middot; The Sieve and the Sand<br>LEVEL 3 &middot; Burning Bright</div></div>','title');
+}
+function showIntro(){
+  loadLevel(G.level); snap=Object.assign({},G); clearToasts(); state='intro';
+  const def=L.def;
+  showOverlay('<div class="panel"><div class="tag">LEVEL '+(G.level+1)+' OF 3</div><h1>'+def.name+'</h1><p>'+def.story+'</p><ul>'+
+    def.goals.map(g=>'<li>'+g+'</li>').join('')+'</ul>'+
+    '<div class="btnrow"><button data-act="begin" data-primary>Begin (Enter)</button></div></div>');
+}
+function levelClear(){
+  state='clear'; setFlame(false); sfx.win(); clearToasts();
+  showOverlay('<div class="panel"><div class="tag">LEVEL '+(G.level+1)+' COMPLETE</div><h1>'+L.def.name+'</h1>'+statsHTML()+
+    '<div class="btnrow"><button data-act="next" data-primary>Continue (Enter)</button></div></div>');
+}
+function statsHTML(){
+  return '<div class="stats"><div class="stat"><b>'+G.booksSaved+'</b>Books saved</div><div class="stat"><b>'+G.houseSaves+'</b>Houses: saved</div>'+
+    '<div class="stat"><b>'+G.houseBurns+'</b>Houses: burned</div><div class="stat"><b>'+G.lives+'</b>Lives left</div></div>';
+}
+function endingKey(){
+  if(G.houseBurns>G.houseSaves) return 'ashes';
+  if(G.houseSaves>G.houseBurns && G.booksSaved>=12) return 'phoenix';
+  return 'sieve';
+}
+function finishGame(){
+  state='win'; setFlame(false); sfx.win(); clearToasts();
+  const en=ENDINGS[endingKey()];
+  showOverlay('<div class="panel"><div class="tag">YOU REACHED THE BOOK PEOPLE</div><h1>'+en.title+'</h1><p><b>'+en.sub+'</b></p><p>'+en.text+'</p>'+statsHTML()+
+    '<p class="hint">Endings: The Phoenix (save more houses than you burn and save 12+ books) &middot; The Sieve and the Sand &middot; Ashes (burn more houses than you save).</p>'+
+    '<div class="btnrow"><button data-act="restart" data-primary>Play Again</button><button class="alt" data-act="title">Title Screen</button></div></div>');
+}
+function showLose(m){
+  clearToasts();
+  showOverlay('<div class="panel"><div class="tag">GAME OVER</div><h1>THE HOUND FOUND YOU</h1><p><b>'+m+'</b></p>'+
+    '<p>The Mechanical Hound never forgets a scent. Tomorrow the parlor walls will report that a fireman named Montag was caught. Then everyone will go back to watching.</p>'+statsHTML()+
+    '<div class="btnrow"><button data-act="retry" data-primary>Retry This Level</button><button class="alt" data-act="restart">Restart Game</button><button class="alt" data-act="title">Title Screen</button></div></div>');
+}
+function act(a){
+  audioInit();
+  switch(a){
+    case 'start': case 'restart': resetGame(); showIntro(); break;
+    case 'begin': hideOverlay(); state='play'; if(L.def.type==='chase') toast('RUN!','The Hound has your scent.'); break;
+    case 'burn': case 'save': if(state==='choice') resolveHouse(a); break;
+    case 'next': G.level++; showIntro(); break;
+    case 'retry': Object.assign(G,snap); G.lives=3; showIntro(); break;
+    case 'resume': hideOverlay(); state='play'; break;
+    case 'title': showTitle(); break;
+  }
+}
+ov.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(b) act(b.dataset.act); });
+
+// ---------------- Update ----------------
+function update(dt){
+  L.msgCD-=dt; if(L.cover>0) L.cover-=dt; if(L.chaseDelay>0) L.chaseDelay-=dt;
+  updatePlayer(dt); if(state!=='play') return;
+  for(const e of L.enemies){ if(L.def.type==='stealth') updateHound(e,dt); else updatePursuer(e,dt); if(state!=='play') return; }
+  if(L.def.type==='chase' && !L.lostScentShown && tx(L.player)>=67){ L.lostScentShown=true; toast('You crossed the river.','The water washed away your scent. The Hound has lost you.'); }
+}
+function updateFx(dt){
+  if(!L) return;
+  L.flash=Math.max(0,L.flash-dt*1.5); L.shake=Math.max(0,L.shake-dt);
+  for(const f of L.burnFx){ f.t-=dt; if(Math.random()<dt*f.rate) emitFire(f.x*T+T/2+rand(-15,15), f.y*T+T/2+rand(-10,15), true); }
+  L.burnFx=L.burnFx.filter(f=>f.t>0);
+  if(L.goal && Math.random()<dt*30) emitFire(L.goal.x+rand(-8,8), L.goal.y+rand(-4,6));
+}
+
+// ---------------- Drawing helpers ----------------
+function rr(x,y,w,h,r,fill){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); if(fill){ ctx.fillStyle=fill; ctx.fill(); } }
+function circle(x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fillStyle=fill; ctx.fill(); }
+function ellipse(x,y,rx,ry,fill){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,6.283); ctx.fillStyle=fill; ctx.fill(); }
+function poly(pts,fill){ ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]); ctx.closePath(); if(fill) ctx.fillStyle=fill; ctx.fill(); }
+function line(x1,y1,x2,y2){ ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); }
+const BOOK_COLS=['#8c1c13','#2f4858','#c9a227','#3e6b48','#5b2c6f','#d4cfc4','#1f3a93','#a0522d'];
+
+function drawGround(x,y,tx_,ty_){
+  const grass=L.def.type==='chase'&&tx_>=67;
+  const h=hash(tx_,ty_);
+  ctx.fillStyle=grass?'#17261a':'#1d1d24'; ctx.fillRect(x,y,T,T);
+  ctx.fillStyle=grass?'#1d3121':'#23232b';
+  ctx.fillRect(x+(h%30)+3,y+((h>>5)%30)+3,3,3); ctx.fillRect(x+((h>>10)%30)+3,y+((h>>15)%30)+3,2,2);
+  if(!grass){ ctx.fillStyle='rgba(255,255,255,.025)'; ctx.fillRect(x,y,T,1); ctx.fillRect(x,y,1,T); }
+}
+function drawTile(tx_,ty_){
+  const c=L.grid[ty_][tx_], x=tx_*T, y=ty_*T, k=tx_+','+ty_;
+  if(c==='#'){
+    ctx.fillStyle='#272733'; ctx.fillRect(x,y,T,T);
+    ctx.fillStyle='#3b3b4c'; if(tile(tx_,ty_-1)!=='#') ctx.fillRect(x,y,T,4);
+    ctx.fillStyle='#13131a'; if(tile(tx_,ty_+1)!=='#') ctx.fillRect(x,y+T-7,T,7);
+    if(tile(tx_-1,ty_)!=='#') ctx.fillRect(x,y,3,T); if(tile(tx_+1,ty_)!=='#') ctx.fillRect(x+T-3,y,3,T);
+    const h=hash(tx_,ty_);
+    for(let i=0;i<4;i++){
+      const lit=((h>>i)&1)&&((h>>(i+4))&3)!==0;
+      ctx.fillStyle=lit?((((h>>(i+9))&3)===0)?'#59d6ff':'#e8c46a'):'#17171f';
+      ctx.fillRect(x+8+(i%2)*15,y+9+((i>>1)*13),9,7);
+    }
+    return;
+  }
+  if(c==='O'||c==='H'){
+    const burnt=L.charred.has(k);
+    ctx.fillStyle=burnt?'#1c1411':'#5b3a29'; ctx.fillRect(x,y,T,T);
+    ctx.fillStyle=burnt?'#120c0a':'#4a2f21'; for(let i=6;i<T;i+=8) ctx.fillRect(x,y+i,T,2);
+    ctx.fillStyle=burnt?'#2a1d18':'#7a4f37'; if(tile(tx_,ty_-1)!=='O'&&tile(tx_,ty_-1)!=='H') ctx.fillRect(x,y,T,5);
+    if(c==='H'){
+      const hs=L.houseMap[k];
+      ctx.fillStyle=burnt?'#0c0807':'#2b1a12'; ctx.fillRect(x+9,y+8,22,32);
+      ctx.fillStyle='#c9a227'; ctx.fillRect(x+25,y+24,3,3);
+      if(hs&&hs.state==='open'){ const on=Math.sin(time*8)>0; circle(x+20,y+5,5,on?'#ff2a1a':'#5a0a06'); if(on){ ctx.fillStyle='rgba(255,40,20,.18)'; ctx.beginPath(); ctx.arc(x+20,y+5,26,0,6.283); ctx.fill(); } }
+      if(hs&&hs.state==='saved'){ ctx.fillStyle='#ffd86b'; ctx.fillRect(x+13,y+14,14,10); ctx.fillStyle='#8c1c13'; ctx.fillRect(x+19,y+14,2,10); }
+    }
+    return;
+  }
+  if(c==='~'){
+    ctx.fillStyle='#0f3150'; ctx.fillRect(x,y,T,T);
+    ctx.strokeStyle='rgba(120,190,255,.35)'; ctx.lineWidth=2;
+    for(let i=0;i<2;i++){ const yy=y+12+i*16+Math.sin(time*2+tx_+i)*3; ctx.beginPath(); ctx.moveTo(x+4,yy); ctx.quadraticCurveTo(x+20,yy-5,x+36,yy); ctx.stroke(); }
+    return;
+  }
+  drawGround(x,y,tx_,ty_);
+  if(c==='T'){ ellipse(x+22,y+28,15,6,'rgba(0,0,0,.4)'); circle(x+20,y+20,16,'#163d22'); circle(x+15,y+15,9,'#1f5230'); circle(x+25,y+22,8,'#1a4528'); return; }
+  if(c==='B'){
+    const h=hash(tx_,ty_), bob=L.def.type==='tutorial'?0:Math.sin(time*3+tx_)*2;
+    for(let i=0;i<3;i++){ ctx.fillStyle=BOOK_COLS[(h>>(i*3))%8]; ctx.fillRect(x+8+((h>>(i+7))&3),y+24-i*7+bob,24,6); ctx.fillStyle='rgba(240,230,210,.7)'; ctx.fillRect(x+10+((h>>(i+7))&3),y+25-i*7+bob,20,1); }
+    if(L.def.type==='tutorial'){ ctx.strokeStyle='rgba(255,60,40,'+(0.4+0.3*Math.sin(time*5))+')'; ctx.lineWidth=2; ctx.strokeRect(x+4,y+6,32,30); }
+    return;
+  }
+  if(c==='X'){
+    const heat=L.heat[k]||0;
+    for(const b of [[4,14,18,22],[20,10,17,26],[10,4,18,12]]){ ctx.fillStyle='#6b4a2a'; ctx.fillRect(x+b[0],y+b[1],b[2],b[3]); ctx.strokeStyle='#3b2614'; ctx.lineWidth=2; ctx.strokeRect(x+b[0],y+b[1],b[2],b[3]); line(x+b[0],y+b[1],x+b[0]+b[2],y+b[1]+b[3]); }
+    if(heat>0){ ctx.fillStyle='rgba(255,120,30,'+Math.min(.7,heat)+')'; ctx.fillRect(x,y,T,T); }
+    return;
+  }
+  if(c==='E'){
+    const g=0.5+0.3*Math.sin(time*4);
+    ctx.fillStyle='rgba(60,255,140,'+(g*0.35)+')'; ctx.fillRect(x+2,y+2,T-4,T-4);
+    ctx.strokeStyle='#3cff8c'; ctx.lineWidth=2; ctx.strokeRect(x+4,y+4,T-8,T-8);
+    ctx.fillStyle='#bfffd8'; ctx.font='bold 10px Verdana'; ctx.textAlign='center'; ctx.fillText(L.def.type==='stealth'?'FABER':'EXIT',x+T/2,y+T/2+4);
+    return;
+  }
+  if(c==='C'){
+    const cp=L.checkpoints.find(q=>q.x===tx_&&q.y===ty_);
+    ctx.fillStyle='#444'; ctx.fillRect(x+18,y+8,4,28);
+    circle(x+20,y+8,6,cp&&cp.on?'#7dffb0':'#ffd86b');
+    ctx.fillStyle=cp&&cp.on?'rgba(125,255,176,.15)':'rgba(255,216,107,.12)'; ctx.beginPath(); ctx.arc(x+20,y+10,30,0,6.283); ctx.fill();
+  }
+}
+
+function drawFireman(x,y,fx,fy,walk,isPlayer,firing,stun){
+  const moving=Math.sin(walk), bob=Math.abs(moving)*1.5;
+  ellipse(x,y+15,13,5,'rgba(0,0,0,.45)');
+  ctx.fillStyle='#0b0b0b'; ctx.fillRect(x-8,y+3,6,12+moving*2); ctx.fillRect(x+2,y+3,6,12-moving*2);
+  const back=fy<-0.3;
+  if(back){ rr(x-12,y-11-bob,8,16,3,'#6b1a12'); }
+  rr(x-11,y-11-bob,22,18,5,isPlayer?'#1f1c1a':'#0e0e10');
+  ctx.fillStyle=isPlayer?'#ffa531':'#c8321e'; ctx.fillRect(x-11,y-2-bob,22,3); ctx.fillRect(x-11,y+3-bob,22,2);
+  circle(x,y-16-bob,6.5,isPlayer?'#d9a77c':'#b88a66');
+  ctx.fillStyle='#0d0d0d'; ctx.beginPath(); ctx.ellipse(x,y-19-bob,9,6,0,Math.PI,0); ctx.fill();
+  ctx.fillRect(x-11,y-20-bob,22,3);
+  if(isPlayer){ ctx.fillStyle='#ffb347'; ctx.font='bold 7px Verdana'; ctx.textAlign='center'; ctx.fillText('451',x,y-22-bob); }
+  else { ctx.fillStyle='#ff3b2a'; ctx.fillRect(x-5,y-18-bob,10,2); }
+  ctx.strokeStyle=firing?'#ffb347':'#8a8a92'; ctx.lineWidth=4; ctx.lineCap='round';
+  line(x+fy*4,y-3-bob,x+fx*20,y-3-bob+fy*20);
+  ctx.lineCap='butt';
+  if(stun>0){ ctx.fillStyle='#9ff'; ctx.font='bold 14px Verdana'; ctx.textAlign='center'; ctx.fillText('*  *',x,y-30); }
+}
+function drawHound(e){
+  ctx.save(); ctx.translate(e.x,e.y);
+  ellipse(0,6,20,8,'rgba(0,0,0,.4)');
+  ctx.rotate(e.ang);
+  ctx.strokeStyle=e.stun>0?'#567':'#9aa6a8'; ctx.lineWidth=2;
+  for(let i=0;i<4;i++){ const lx=-12+i*7, sw=Math.sin(e.walk*1.5+i*1.3)*4; line(lx,-5,lx+sw,-15); line(lx,5,lx-sw,15); }
+  const g=ctx.createLinearGradient(0,-8,0,8); g.addColorStop(0,'#b9c4c6'); g.addColorStop(1,'#4d5759');
+  ellipse(0,0,18,8,e.stun>0?'#5a6466':g);
+  ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1; for(let i=-10;i<=8;i+=6) line(i,-7,i,7);
+  ellipse(17,0,7,6,'#7f8c8d');
+  ctx.strokeStyle='#e6e6e6'; ctx.lineWidth=1.5; line(23,0,33,0);
+  const glow=e.stun>0?'#557':'#47ffd0';
+  circle(20,-2.5,2.2,glow); circle(20,2.5,2.2,glow);
+  ctx.restore();
+}
+function drawCamp(){
+  if(!L.goal) return;
+  const gx=L.goal.x, gy=L.goal.y;
+  const g=ctx.createRadialGradient(gx,gy,4,gx,gy,140); g.addColorStop(0,'rgba(255,170,60,.35)'); g.addColorStop(1,'rgba(255,120,30,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(gx,gy,140,0,6.283); ctx.fill();
+  ctx.fillStyle='#3b2614'; ctx.fillRect(gx-12,gy+2,24,4); ctx.fillRect(gx-4,gy-4,8,12);
+  const cols=['#7a5c3e','#5a6b4a','#6b4a5c','#4a5a6b','#7a6a3e','#5c3e3e'];
+  for(let i=0;i<6;i++){ const a=i/6*6.283+0.3, px=gx+Math.cos(a)*42, py=gy+Math.sin(a)*34;
+    ellipse(px,py+10,9,4,'rgba(0,0,0,.35)'); rr(px-8,py-8,16,18,5,cols[i]); circle(px,py-12,6,'#c99a72'); }
+  ctx.fillStyle='#ffe0a8'; ctx.font='bold 14px Verdana'; ctx.textAlign='center'; ctx.fillText('THE BOOK PEOPLE',gx,gy-62);
+}
+function drawCone(e){
+  const pts=[[e.x,e.y]], N=18;
+  for(let i=0;i<=N;i++){
+    const a=e.ang-VIS_A+2*VIS_A*i/N; let d=0;
+    while(d<VIS_R){ d+=8; if(SOLID.has(tileAtPx(e.x+Math.cos(a)*d,e.y+Math.sin(a)*d))){ d-=4; break; } }
+    pts.push([e.x+Math.cos(a)*d,e.y+Math.sin(a)*d]);
+  }
+  const al=e.stun>0?0.05:0.16+e.meter*0.3;
+  ctx.fillStyle=L.cover>0?'rgba(120,200,255,.08)':'rgba(255,40,30,'+al+')';
+  poly(pts);
+  ctx.strokeStyle='rgba(255,80,60,'+(al+0.1)+')'; ctx.lineWidth=1; ctx.stroke();
+}
+
+function drawWorld(){
+  const p=L.player, ww=L.w*T, wh=L.h*T;
+  let cx=ww<=VW?(ww-VW)/2:clamp(p.x-VW/2,0,ww-VW);
+  let cy=wh<=VH-HUDH?wh-VH:clamp(p.y-(VH+HUDH)/2,-HUDH,Math.max(-HUDH,wh-VH));
+  if(L.shake>0){ cx+=rand(-6,6)*L.shake*2; cy+=rand(-6,6)*L.shake*2; }
+  cx=Math.round(cx); cy=Math.round(cy);
+  ctx.fillStyle='#07060a'; ctx.fillRect(0,0,VW,VH);
+  ctx.save(); ctx.translate(-cx,-cy);
+  const x0=Math.max(0,Math.floor(cx/T)), x1=Math.min(L.w-1,Math.floor((cx+VW)/T));
+  const y0=Math.max(0,Math.floor(cy/T)), y1=Math.min(L.h-1,Math.floor((cy+VH)/T));
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) drawTile(x,y);
+  for(const a of L.ash){ if(L.grid[a[1]][a[0]]==='.') ellipse(a[0]*T+T/2,a[1]*T+T/2+6,15,8,'rgba(10,8,8,.6)'); }
+  ctx.restore();
+
+  // darkness around the player
+  const sx=p.x-cx, sy=p.y-cy, dark={tutorial:.38,stealth:.6,chase:.48}[L.def.type];
+  const dg=ctx.createRadialGradient(sx,sy,130,sx,sy,500); dg.addColorStop(0,'rgba(0,0,0,0)'); dg.addColorStop(1,'rgba(0,0,0,'+dark+')');
+  ctx.fillStyle=dg; ctx.fillRect(0,0,VW,VH);
+
+  ctx.save(); ctx.translate(-cx,-cy);
+  if(L.def.type!=='tutorial'){
+    for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) if(L.grid[y][x]==='B'){ ctx.strokeStyle='rgba(255,216,107,'+(0.35+0.25*Math.sin(time*4+x))+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(x*T+T/2,y*T+T/2,17+Math.sin(time*4+x)*2,0,6.283); ctx.stroke(); }
+  }
+  if(L.def.type==='stealth') for(const e of L.enemies) drawCone(e);
+  drawCamp();
+  const ents=L.enemies.map(e=>({y:e.y,f:()=>{
+    if(e.kind==='hound') drawHound(e); else drawFireman(e.x,e.y,Math.cos(e.ang),Math.sin(e.ang),e.walk,false,false,e.stun);
+    if(e.stun>0&&e.kind==='hound'){ ctx.fillStyle='#9ff'; ctx.font='bold 14px Verdana'; ctx.textAlign='center'; ctx.fillText('*  *',e.x,e.y-22); }
+    else if(e.meter>0){ ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(e.x-16,e.y-34,32,6); ctx.fillStyle='#ff3b2a'; ctx.fillRect(e.x-16,e.y-34,32*Math.min(1,e.meter),6); ctx.fillStyle='#ff5a3a'; ctx.font='bold 18px Verdana'; ctx.textAlign='center'; ctx.fillText('!',e.x,e.y-38); }
+    else if(e.mode==='investigate'||e.mode==='look'||e.lost){ ctx.fillStyle='#ffd86b'; ctx.font='bold 18px Verdana'; ctx.textAlign='center'; ctx.fillText('?',e.x,e.y-26); }
+  }}));
+  ents.push({y:p.y,f:()=>{ if(p.inv>0&&Math.floor(time*12)%2) return; drawFireman(p.x,p.y,p.fx,p.fy,p.moving?p.walk:0,true,p.firing,0); }});
+  ents.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  drawParticles();
+  ctx.restore();
+
+  if(L.cover>0){ ctx.fillStyle='rgba(120,200,255,'+(0.06+0.04*Math.sin(time*6))+')'; ctx.fillRect(0,0,VW,VH); }
+  if(L.flash>0){ ctx.fillStyle='rgba(255,20,10,'+Math.min(.5,L.flash)+')'; ctx.fillRect(0,0,VW,VH); }
+}
+
+function drawHelmet(x,y,full){
+  ctx.fillStyle=full?'#ffa531':'rgba(255,165,49,.18)';
+  ctx.beginPath(); ctx.ellipse(x,y,11,8,0,Math.PI,0); ctx.fill(); ctx.fillRect(x-14,y,28,3);
+  if(full){ ctx.fillStyle='#1a0904'; ctx.font='bold 7px Verdana'; ctx.textAlign='center'; ctx.fillText('451',x,y-1); }
+}
+function drawHUD(){
+  ctx.fillStyle='rgba(10,6,5,.9)'; ctx.fillRect(0,0,VW,52);
+  ctx.fillStyle='#ff7a2a'; ctx.fillRect(0,52,VW,2);
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillStyle='#ff9a4a'; ctx.font='bold 11px Verdana'; ctx.fillText('LEVEL '+(G.level+1)+' OF 3',14,16);
+  ctx.fillStyle='#ffe0a8'; ctx.font='bold 17px "Trebuchet MS", Verdana'; ctx.fillText(L.def.name.toUpperCase(),14,36);
+  // books
+  ctx.fillStyle='#c9a227'; ctx.fillRect(430,16,10,22); ctx.fillStyle='#8c1c13'; ctx.fillRect(442,14,10,24); ctx.fillStyle='#2f4858'; ctx.fillRect(454,18,10,20);
+  ctx.fillStyle='#ff9a4a'; ctx.font='bold 11px Verdana'; ctx.fillText('BOOKS SAVED',472,16);
+  ctx.fillStyle='#ffcf6b'; ctx.font='bold 22px Verdana'; ctx.fillText(String(G.booksSaved),472,37);
+  // lives
+  ctx.fillStyle='#ff9a4a'; ctx.font='bold 11px Verdana'; ctx.fillText('LIVES',600,16);
+  for(let i=0;i<3;i++) drawHelmet(614+i*32,40,i<G.lives);
+  // fuel
+  const p=L.player;
+  ctx.textAlign='left';
+  ctx.fillStyle='#ff9a4a'; ctx.font='bold 11px Verdana'; ctx.fillText('FUEL',735,16);
+  ctx.fillStyle='#2a1a14'; ctx.fillRect(735,28,130,14);
+  const fg=ctx.createLinearGradient(735,0,865,0); fg.addColorStop(0,'#c2290e'); fg.addColorStop(1,'#ffcf6b');
+  ctx.fillStyle=fg; ctx.fillRect(735,28,130*p.fuel/100,14); ctx.strokeStyle='#ff7a2a'; ctx.lineWidth=1; ctx.strokeRect(735,28,130,14);
+  ctx.fillStyle=p.sneak?'#7dffb0':'#6b5a4e'; ctx.font='bold 11px Verdana'; ctx.fillText(p.sneak?'SNEAKING':'WALKING',878,22);
+  ctx.fillStyle=muted?'#6b5a4e':'#c9a98f'; ctx.fillText(muted?'MUTED':'SOUND ON',878,40);
+  // objective
+  const o=objective();
+  ctx.textAlign='left';
+  ctx.fillStyle='rgba(10,6,5,.72)'; ctx.fillRect(0,54,VW,26);
+  ctx.fillStyle='#ffe9c8'; ctx.font='14px "Trebuchet MS", Verdana'; ctx.fillText('▶ '+o.text,14,67);
+  if(L.cover>0){ ctx.textAlign='center'; ctx.fillStyle='#9fdcff'; ctx.font='bold 18px Verdana'; ctx.fillText('ON-DUTY COVER: '+Math.ceil(L.cover)+'s',VW/2,104); }
+  if(L.def.type==='chase'&&L.chaseDelay>0&&state==='play'){ ctx.textAlign='center'; ctx.fillStyle='#ff5a3a'; ctx.font='bold 64px Impact, "Arial Black", sans-serif'; ctx.fillText(String(Math.ceil(L.chaseDelay)),VW/2,VH/2-60); ctx.font='bold 22px Verdana'; ctx.fillText('GET READY TO RUN',VW/2,VH/2-10); }
+  ctx.textBaseline='alphabetic';
+}
+
+// ---------------- Title / box cover ----------------
+const CD=(function(){
+  let s=451; const r=()=>{ s=(s*16807)%2147483647; return s/2147483647; };
+  const bld=[]; let x=-10;
+  while(x<450){ const w=26+r()*44, h=70+r()*170, wins=[]; for(let wy=8;wy<h-6;wy+=12) for(let wx=5;wx<w-6;wx+=9) if(r()<0.33) wins.push([wx,wy,r()<0.2]); bld.push({x,w,h,wins}); x+=w+r()*5; }
+  const books=[];
+  for(let row=0;row<5;row++){ const n=6-row; for(let j=0;j<n;j++) books.push({x:332+(j-(n-1)/2)*38+(r()-.5)*8,y:506-row*11,w:32+r()*10,rot:(r()-.5)*0.25,c:BOOK_COLS[Math.floor(r()*8)]}); }
+  return {bld,books};
+})();
+function fireText(txt,x,y,size,lw,maxW){
+  ctx.font='bold '+size+'px Impact, "Arial Black", sans-serif';
+  ctx.lineJoin='round'; ctx.lineWidth=lw; ctx.strokeStyle='#2a0500'; ctx.strokeText(txt,x,y,maxW);
+  const g=ctx.createLinearGradient(0,y-size*0.8,0,y); g.addColorStop(0,'#fff3b0'); g.addColorStop(.4,'#ffb347'); g.addColorStop(.75,'#ff5a1f'); g.addColorStop(1,'#b3200e');
+  ctx.save(); ctx.shadowColor='rgba(255,90,20,.85)'; ctx.shadowBlur=22; ctx.fillStyle=g; ctx.fillText(txt,x,y,maxW); ctx.restore();
+}
+function coverFlames(x,y,t){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<10;i++){
+    const fx=x-90+i*20+Math.sin(t*3+i)*4, w=28;
+    const h=70+35*Math.sin(i*1.7)+20*Math.sin(t*9+i*2.1)+((i>2&&i<8)?55:0);
+    const g=ctx.createLinearGradient(0,y,0,y-h); g.addColorStop(0,'rgba(255,240,180,.85)'); g.addColorStop(.35,'rgba(255,150,40,.7)'); g.addColorStop(1,'rgba(200,30,10,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(fx-w/2,y); ctx.quadraticCurveTo(fx-w*.8,y-h*.5,fx+Math.sin(t*6+i)*9,y-h); ctx.quadraticCurveTo(fx+w*.8,y-h*.5,fx+w/2,y); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function coverStream(x1,y1,x2,y2,t){
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<28;i++){
+    const k=i/27, x=x1+(x2-x1)*k, y=y1+(y2-y1)*k+Math.sin(t*22+i*1.3)*3*k, r=3+k*18;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba(255,245,200,.85)'); g.addColorStop(.5,'rgba(255,140,30,.55)'); g.addColorStop(1,'rgba(255,60,10,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,6.283); ctx.fill();
+  }
+  ctx.restore();
+}
+function coverFireman(cx,fy){
+  const coat='#1d1613', dark='#100b09';
+  rr(cx-64,fy-192,24,86,9,'#4f120c'); ctx.fillStyle='rgba(255,150,60,.3)'; ctx.fillRect(cx-46,fy-186,4,72);
+  poly([[cx-30,fy-96],[cx-6,fy-96],[cx-12,fy-12],[cx-34,fy-12]],dark);
+  poly([[cx-2,fy-96],[cx+22,fy-96],[cx+46,fy-14],[cx+24,fy-10]],dark);
+  rr(cx-46,fy-17,38,17,5,'#070505'); rr(cx+18,fy-19,40,17,5,'#070505');
+  poly([[cx-42,fy-188],[cx+30,fy-188],[cx+44,fy-82],[cx-50,fy-82]],coat);
+  ctx.fillStyle='#ffb02e';
+  poly([[cx-47,fy-124],[cx+37,fy-124],[cx+38,fy-116],[cx-47,fy-116]]); poly([[cx-49,fy-102],[cx+40,fy-102],[cx+41,fy-95],[cx-49,fy-95]]);
+  ctx.strokeStyle='rgba(255,140,50,.8)'; ctx.lineWidth=2; line(cx+30,fy-188,cx+44,fy-82);
+  ctx.strokeStyle='#3a0d0a'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(cx-50,fy-112); ctx.bezierCurveTo(cx-62,fy-55,cx+2,fy-62,cx+24,fy-112); ctx.stroke();
+  ctx.lineCap='round'; ctx.strokeStyle=coat;
+  ctx.lineWidth=18; line(cx-22,fy-170,cx+30,fy-118);
+  ctx.lineWidth=20; line(cx+16,fy-178,cx+64,fy-126);
+  ctx.strokeStyle='#2b2b2e'; ctx.lineWidth=12; line(cx+18,fy-120,cx+106,fy-97);
+  ctx.strokeStyle='#6d6d74'; ctx.lineWidth=3; line(cx+22,fy-125,cx+104,fy-102);
+  ctx.lineCap='butt';
+  rr(cx+100,fy-106,16,14,3,'#8a8a90');
+  circle(cx+66,fy-124,10,'#0b0807'); circle(cx+32,fy-116,10,'#0b0807');
+  circle(cx-2,fy-203,15,'#3b2a22');
+  ctx.strokeStyle='rgba(255,150,70,.8)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx-2,fy-203,14,-0.9,1.1); ctx.stroke();
+  ctx.fillStyle='#0d0a09'; ctx.beginPath(); ctx.ellipse(cx-4,fy-212,22,16,0,Math.PI,0); ctx.fill();
+  ellipse(cx-12,fy-210,38,6,'#0d0a09');
+  rr(cx+4,fy-240,20,24,4,'#c9a227'); ctx.fillStyle='#2a1604'; ctx.font='bold 9px Verdana'; ctx.textAlign='center'; ctx.fillText('451',cx+14,fy-225);
+  return {x:cx+118,y:fy-99};
+}
+function drawCover(t){
+  ctx.fillStyle='#060304'; ctx.fillRect(0,0,VW,VH);
+  const bg=ctx.createRadialGradient(290,300,40,290,300,520); bg.addColorStop(0,'rgba(130,32,10,.35)'); bg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=bg; ctx.fillRect(0,0,VW,VH);
+  const BX=74,BY=20,BW=440,BH=560;
+  ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(BX+12,BY+14,BW,BH);
+  ctx.beginPath(); ctx.moveTo(BX-36,BY+16); ctx.lineTo(BX,BY); ctx.lineTo(BX,BY+BH); ctx.lineTo(BX-36,BY+BH-16); ctx.closePath();
+  const sg=ctx.createLinearGradient(BX-36,0,BX,0); sg.addColorStop(0,'#1a0503'); sg.addColorStop(1,'#4a0f08'); ctx.fillStyle=sg; ctx.fill();
+  ctx.save(); ctx.translate(BX-17,BY+BH/2); ctx.rotate(-Math.PI/2); ctx.fillStyle='#ffb347'; ctx.font='bold 16px Impact, "Arial Black", sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('FAHRENHEIT 451   •   THE FIREMAN',0,0); ctx.restore();
+
+  ctx.save(); ctx.beginPath(); ctx.rect(BX,BY,BW,BH); ctx.clip(); ctx.translate(BX,BY);
+  const hy=330;
+  const sky=ctx.createLinearGradient(0,0,0,hy); sky.addColorStop(0,'#0c0207'); sky.addColorStop(.45,'#3d0a0c'); sky.addColorStop(.82,'#b8361a'); sky.addColorStop(1,'#ff8a3a');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,BW,hy);
+  const mg=ctx.createRadialGradient(352,170,20,352,170,110); mg.addColorStop(0,'rgba(255,215,160,.45)'); mg.addColorStop(1,'rgba(255,150,80,0)'); ctx.fillStyle=mg; ctx.fillRect(220,40,240,260);
+  circle(352,170,44,'rgba(250,215,165,.88)');
+  for(let i=0;i<3;i++){ const jx=((t*28+i*170)%620)-90, jy=118+i*22;
+    ctx.strokeStyle='rgba(255,220,190,.18)'; ctx.lineWidth=2; line(jx-90,jy,jx-6,jy);
+    poly([[jx+12,jy],[jx-8,jy-4],[jx-12,jy-11],[jx-4,jy-2],[jx-12,jy],[jx-4,jy+2],[jx-12,jy+11],[jx-8,jy+4]],'#16070a'); }
+  for(const b of CD.bld){
+    ctx.fillStyle='#0b0710'; ctx.fillRect(b.x,hy-b.h,b.w,b.h);
+    for(const w of b.wins){ ctx.fillStyle=w[2]?'rgba(90,210,255,.8)':'rgba(255,200,110,.7)'; ctx.fillRect(b.x+w[0],hy-b.h+w[1],4,5); }
+  }
+  const sb=CD.bld[4]||CD.bld[0];
+  const fl=0.7+0.3*Math.sin(t*13)*Math.sin(t*7);
+  ctx.fillStyle='rgba(70,215,255,'+(0.75*fl)+')'; ctx.fillRect(sb.x+3,hy-sb.h+10,sb.w-6,34);
+  ctx.fillStyle='rgba(0,40,60,.5)'; for(let i=0;i<34;i+=4) ctx.fillRect(sb.x+3,hy-sb.h+10+i,sb.w-6,1);
+  const gg=ctx.createLinearGradient(0,hy,0,BH); gg.addColorStop(0,'#2a0d08'); gg.addColorStop(1,'#080405'); ctx.fillStyle=gg; ctx.fillRect(0,hy,BW,BH-hy);
+  const fg=ctx.createRadialGradient(330,470,10,330,470,230); fg.addColorStop(0,'rgba(255,150,40,.55)'); fg.addColorStop(1,'rgba(255,80,20,0)'); ctx.fillStyle=fg; ctx.fillRect(0,240,BW,BH-240);
+  for(const bk of CD.books){ ctx.save(); ctx.translate(bk.x,bk.y); ctx.rotate(bk.rot); ctx.fillStyle=bk.c; ctx.fillRect(-bk.w/2,-5,bk.w,10); ctx.fillStyle='rgba(245,235,215,.85)'; ctx.fillRect(-bk.w/2+3,-2,bk.w-6,2); ctx.restore(); }
+  coverFlames(332,486,t);
+  const nz=coverFireman(112,518);
+  coverStream(nz.x,nz.y,300,458,t);
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<46;i++){ const life=((t*0.35+i*0.137)%1); const x=272+((i*53)%140)+Math.sin(t*1.5+i)*25*life; const y=470-life*400; ctx.fillStyle='rgba(255,'+(150+((i*37)%100))+',60,'+((1-life)*.9)+')'; ctx.fillRect(x,y,2.5,2.5); }
+  ctx.restore();
+  for(let i=0;i<9;i++){
+    const life=((t*0.12+i*0.113)%1), x=290+((i*71)%120)+life*70+Math.sin(t+i)*20, y=460-life*380;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(t*(1+i%3)*0.8+i); ctx.globalAlpha=(1-life)*0.95;
+    ctx.fillStyle='#efe6d2'; ctx.fillRect(-7,-9,14,18); ctx.fillStyle='rgba(60,40,30,.55)'; for(let k=0;k<4;k++) ctx.fillRect(-5,-6+k*4,10,1);
+    ctx.fillStyle='#ff7a2a'; ctx.fillRect(-7,6,14,3); ctx.restore();
+  }
+  const tg=ctx.createLinearGradient(0,0,0,250); tg.addColorStop(0,'rgba(0,0,0,.88)'); tg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=tg; ctx.fillRect(0,0,BW,250);
+  ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#ffb347'; ctx.font='bold 11px Verdana'; ctx.fillText('★  A  VIDEO  GAME  ADAPTATION  ★',BW/2,22);
+  fireText('FAHRENHEIT',BW/2,92,72,7,412);
+  fireText('451',BW/2,200,122,8,300);
+  ctx.fillStyle='rgba(0,0,0,.78)'; ctx.fillRect(0,214,BW,34);
+  ctx.fillStyle='#ffcf6b'; ctx.font='bold 22px "Trebuchet MS", Verdana'; ctx.fillText('T H E     F I R E M A N',BW/2,239);
+  ctx.fillStyle='#000'; ctx.fillRect(0,BH-40,BW,40);
+  ctx.fillStyle='#e9d8c4'; ctx.font='bold 12px Verdana'; ctx.fillText('BASED ON THE NOVEL BY RAY BRADBURY',BW/2+28,BH-23);
+  ctx.fillStyle='#c9a98f'; ctx.font='10px Verdana'; ctx.fillText('1 PLAYER  •  3 LEVELS  •  STEALTH  •  CHASE',BW/2+28,BH-9);
+  rr(12,BH-84,48,66,4,'#f3ead8'); rr(16,BH-80,40,58,3,'#111');
+  ctx.fillStyle='#f3ead8'; ctx.font='bold 8px Verdana'; ctx.fillText('RATED',36,BH-70); ctx.font='bold 30px Impact, "Arial Black", sans-serif'; ctx.fillText('T',36,BH-40); ctx.font='bold 7px Verdana'; ctx.fillText('THOUGHT',36,BH-28);
+  ctx.restore();
+  ctx.strokeStyle='rgba(255,190,140,.35)'; ctx.lineWidth=2; ctx.strokeRect(BX+1,BY+1,BW-2,BH-2);
+}
+
+// ---------------- Main loop ----------------
+function render(){
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  if(state==='title'||!L){ drawCover(time); return; }
+  drawWorld(); drawHUD();
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,Math.max(0,(now-last)/1000)); last=now; time+=dt;
+  try{
+    if(state==='play') update(dt); else setFlame(false);
+    if(state!=='pause'){ updateParticles(dt); updateFx(dt); }
+    updateToasts(dt);
+    render();
+  }catch(err){ console.error(err); }
+  requestAnimationFrame(loop);
+}
+showTitle();
+requestAnimationFrame(loop);
+window.__F451={get state(){return state;},get L(){return L;},G,act,keys,LEVELS};
+})();
+</script>
+</body>
+</html>
