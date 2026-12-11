@@ -51,6 +51,9 @@ button.save{background:linear-gradient(#ffe39a,#d9a23a);color:#2a1604}
 #touch.on{display:block}
 #touch .tb{position:absolute;width:62px;height:62px;border-radius:12px;background:rgba(255,122,42,.18);border:2px solid rgba(255,122,42,.55);color:#ffcf6b;font-weight:bold;font-size:20px;display:flex;align-items:center;justify-content:center}
 #touch .tb.act{background:rgba(255,122,42,.5)}
+#vol{position:absolute;right:10px;top:10px;z-index:30;display:flex;align-items:center;gap:8px;background:rgba(12,7,5,.88);border:1px solid rgba(255,122,42,.6);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:bold;color:#ffcf6b}
+#vol input{width:110px;accent-color:#ff7a2a;cursor:pointer}
+#vol button{padding:5px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -65,6 +68,7 @@ button.save{background:linear-gradient(#ffe39a,#d9a23a);color:#2a1604}
     <div class="tb" data-key="ShiftLeft" style="left:800px;top:526px;font-size:13px">SNEAK</div>
     <div class="tb" data-key="Space" style="left:874px;top:452px;width:74px;height:74px;font-size:14px">FIRE</div>
   </div>
+  <div id="vol"><span>VOL</span><input id="volSlider" type="range" min="0" max="100" value="100"><button id="muteBtn" type="button">MUTE</button></div>
   <div id="overlay"></div>
 </div>
 <script>
@@ -204,7 +208,7 @@ function audioInit(){
   try{
     if(!AC){
       AC=new (window.AudioContext||window.webkitAudioContext)();
-      master=AC.createGain(); master.gain.value=0.5; master.connect(AC.destination);
+      master=AC.createGain(); master.gain.value=1.0; master.connect(AC.destination);
       const buf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate), d=buf.getChannelData(0);
       for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
       const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
@@ -221,19 +225,28 @@ function tone(f,dur,type,vol,f2){
     const o=AC.createOscillator(), g=AC.createGain(), now=AC.currentTime;
     o.type=type||'square'; o.frequency.setValueAtTime(f,now);
     if(f2) o.frequency.exponentialRampToValueAtTime(f2,now+dur);
-    g.gain.setValueAtTime(vol||0.12,now); g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+    g.gain.setValueAtTime(vol||0.3,now); g.gain.exponentialRampToValueAtTime(0.001,now+dur);
     o.connect(g); g.connect(master); o.start(now); o.stop(now+dur+0.02);
   }catch(e){}
 }
 const sfx={
-  pickup(){ tone(660,.12,'triangle',.2); setTimeout(()=>tone(990,.2,'triangle',.2),90); },
-  caught(){ tone(240,.6,'sawtooth',.2,60); },
-  burn(){ tone(170,.3,'sawtooth',.07,60); },
-  alarm(){ tone(880,.14,'square',.07); setTimeout(()=>tone(660,.14,'square',.07),170); },
-  win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.18),i*120)); },
-  alert(){ tone(520,.12,'square',.06,780); }
+  pickup(){ tone(660,.12,'triangle',.4); setTimeout(()=>tone(990,.2,'triangle',.4),90); },
+  caught(){ tone(240,.6,'sawtooth',.45,60); },
+  burn(){ tone(170,.3,'sawtooth',.25,60); },
+  alarm(){ tone(880,.14,'square',.3); setTimeout(()=>tone(660,.14,'square',.3),170); },
+  win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.4),i*120)); },
+  alert(){ tone(520,.12,'square',.3,780); }
 };
-function setFlame(on){ try{ if(flameGain&&AC) flameGain.gain.setTargetAtTime(on&&!muted?0.32:0, AC.currentTime, 0.03); }catch(e){} }
+function setFlame(on){ try{ if(flameGain&&AC) flameGain.gain.setTargetAtTime(on&&!muted?0.7:0, AC.currentTime, 0.03); }catch(e){} }
+// ---------------- Volume control ----------------
+let volLevel=1;
+function applyVol(){ if(master) master.gain.value = muted?0:volLevel; const b=document.getElementById('muteBtn'); if(b) b.textContent = muted?'UNMUTE':'MUTE'; }
+const volSlider=document.getElementById('volSlider'), muteBtn=document.getElementById('muteBtn');
+if(volSlider) volSlider.addEventListener('input',()=>{ volLevel=volSlider.value/100; if(volLevel>0) muted=false; audioInit(); applyVol(); });
+if(muteBtn) muteBtn.addEventListener('click',e=>{ e.stopPropagation(); muted=!muted; audioInit(); applyVol(); });
+// Resume audio on ANY tap/click (iOS suspends the context)
+addEventListener('pointerdown',()=>{ audioInit(); });
+
 
 // ---------------- Input ----------------
 const keys={};
@@ -249,7 +262,7 @@ const down=(...c)=>c.some(k=>keys[k]);
 
 function onPress(code){
   audioInit();
-  if(code==='KeyM'){ muted=!muted; return; }
+  if(code==='KeyM'){ muted=!muted; applyVol(); return; }
   if(code==='Enter'||code==='NumpadEnter'){ const b=ov.querySelector('[data-primary]'); if(b) b.click(); return; }
   if(state==='choice'){
     if(code==='Digit1'||code==='Numpad1') act('burn');
